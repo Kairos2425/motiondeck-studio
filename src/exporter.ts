@@ -424,7 +424,13 @@ type ProjectSlide = {
   sourceIds?: number[];
 };
 
-export type PptxProject = { topic: string; slides: ProjectSlide[]; sources?: ProjectSource[] };
+export type PptxProject = {
+  topic: string;
+  slides: ProjectSlide[];
+  sources?: ProjectSource[];
+  theme?: string;
+  motion?: string;
+};
 
 type Frame = { x: number; y: number; w: number; h: number };
 type ProjectText = Omit<PptxGenJS.TextPropsOptions, keyof Frame>;
@@ -439,6 +445,11 @@ const BODY: Frame = { x: 0.76, y: 2.82, w: 11.81, h: 3.76 };
 const ACCENTS = new Map([
   ["green", LIME], ["lime", LIME], ["orange", ORANGE],
   ["yellow", "F9DB4A"], ["pink", "FF9AB9"], ["blue", "9ED7FF"],
+]);
+const PROJECT_THEMES = new Map([
+  ["paper", { paper: "FFFEFA", accents: new Map([["green", "AEE750"], ["orange", "FFB554"], ["yellow", "FFDD60"], ["pink", "FFB7C4"], ["blue", "B6DAFE"]]) }],
+  ["amber", { paper: "FFF8EB", accents: new Map([["green", "FFD36A"], ["yellow", "FFEAA4"], ["pink", "FBBEA0"], ["blue", "F2CC8F"]]) }],
+  ["blue", { paper: "F8FBFF", accents: new Map([["green", "A1C9FF"], ["yellow", "CADBFF"], ["orange", "AEF1DF"], ["pink", "D8C2FF"]]) }],
 ]);
 
 function cleanText(value: string): string {
@@ -525,9 +536,10 @@ function addProjectFrame(
   count: number,
   ids: number[],
   sources: Map<number, ProjectSource>,
+  paper: string,
 ): void {
-  slide.background = { color: PAPER };
-  panel(slide, { x: 0.26, y: 0.24, w: SLIDE_WIDTH - 0.52, h: SLIDE_HEIGHT - 0.48 }, PAPER, 2.7);
+  slide.background = { color: paper };
+  panel(slide, { x: 0.26, y: 0.24, w: SLIDE_WIDTH - 0.52, h: SLIDE_HEIGHT - 0.48 }, paper, 2.7);
   stroke(slide, 0.76, 6.80, 11.81);
   projectText(slide, content.label || "MOTIONDECK STUDIO", { x: 0.76, y: 6.89, w: 3.5, h: 0.20 }, {
     fontSize: 9, color: INK_MUTED,
@@ -742,12 +754,13 @@ export async function exportProjectAsPptx(project: PptxProject): Promise<Blob> {
   });
   const cited = new Set(citedIds.flat());
   const uncited = [...sources.keys()].filter((id) => !cited.has(id));
+  const theme = PROJECT_THEMES.get(project.theme ?? "paper");
   slides.forEach((content, index) => {
     const slide = pptx.addSlide();
-    const accent = accentOf(content.accent);
+    const accent = theme?.accents.get(content.accent ?? "green") ?? accentOf(content.accent);
     const ids = citedIds[index];
     const blocks = resourceBlocks(content, ids, sources);
-    addProjectFrame(slide, content, index, slides.length, ids, sources);
+    addProjectFrame(slide, content, index, slides.length, ids, sources, theme?.paper ?? PAPER);
     addKicker(slide, content.kicker, accent);
     addProjectBody(slide, content, accent, blocks, sources);
     const notesIds = index === slides.length - 1 ? [...ids, ...uncited] : ids;
@@ -758,11 +771,13 @@ export async function exportProjectAsPptx(project: PptxProject): Promise<Blob> {
   const bytes = await pptx.write({ outputType: "uint8array" });
   const zip = await JSZip.loadAsync(bytes as Uint8Array);
   const fade = '<p:transition spd="med" advClick="1"><p:fade/></p:transition>';
-  await Promise.all(zip.file(/^ppt\/slides\/slide\d+\.xml$/).map(async (part) => {
-    const xml = await part.async("string");
-    // PresentationML orders the transition after clrMapOvr and before timing/extLst.
-    zip.file(part.name, xml.replace(/(<\/p:clrMapOvr>)(?=\s*<\/p:sld>)/, `$1${fade}`));
-  }));
+  if (project.motion !== "still") {
+    await Promise.all(zip.file(/^ppt\/slides\/slide\d+\.xml$/).map(async (part) => {
+      const xml = await part.async("string");
+      // PresentationML orders the transition after clrMapOvr and before timing/extLst.
+      zip.file(part.name, xml.replace(/(<\/p:clrMapOvr>)(?=\s*<\/p:sld>)/, `$1${fade}`));
+    }));
+  }
   return zip.generateAsync({
     type: "blob",
     mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",

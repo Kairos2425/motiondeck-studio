@@ -6,6 +6,7 @@ const COMMON_WORDS = new Set([
   '一个', '与', '及', '和', '的', '从', '到', '对', '了', '在', '将', '如何', '什么', '怎么', '为什么', '是否', '分析', '研究', '介绍', '应用', '影响', '现状', '展望', '发展', '趋势', '方案', '真正', '变成', '可以', '价值', '背景', '实践', '挑战', '机会', '落地',
 ])
 const WEB_ENTITIES = { amp: '&', apos: "'", gt: '>', lt: '<', nbsp: ' ', quot: '"' }
+const ADULT_TOPIC = /色情|情色|pornograph|\bnsfw\b/i
 
 function text(value) {
   return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : ''
@@ -44,6 +45,7 @@ function searchTerms(topic) {
 
 function matchesTopic(title, description, terms) {
   if (!terms.length) return false
+  if (ADULT_TOPIC.test(title) && !terms.some(term => ADULT_TOPIC.test(term))) return false
   const heading = title.toLowerCase()
   const passage = description.toLowerCase()
   const inTitle = terms.filter((term) => heading.includes(term)).length

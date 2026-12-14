@@ -42,6 +42,7 @@
 .deck-slide .slide-head { position: relative; z-index: 1; }
 .deck-slide h3 { margin: 0; font: 700 4.25cqw/1.13 "Kaiti SC", STKaiti, KaiTi, "Noto Serif SC", Georgia, serif; overflow-wrap: anywhere; }
 .deck-slide h3.long-title { font-size: 3.45cqw; }
+.deck-slide h3.very-long-title { font-size: 2.9cqw; }
 .deck-slide mark { position: relative; isolation: isolate; color: inherit; background: none; }
 .deck-slide mark::before { content: ''; background: var(--accent); position: absolute; z-index: -1; inset: auto -.1em .01em -.04em; height: .24em; border-radius: 90% 14% 74% 14% / 65% 50% 45% 57%; rotate: -1.2deg; transform-origin: left; }
 .deck-slide .slide-description { font-size: 1.87cqw; line-height: 1.32; margin: 1.05cqw 0 0; color: #504d42; overflow-wrap: anywhere; }
@@ -55,7 +56,7 @@
 .deck-slide h4 { margin: 0 0 .5cqw; font-size: 2.12cqw; line-height: 1.16; }
 .deck-slide .deck-card p { margin: 0; font-size: 1.65cqw; line-height: 1.37; color: #403c33; }
 .deck-slide .deck-metric { display: block; font: 700 6.25cqw/1.05 Georgia, serif; letter-spacing: -.03em; margin-bottom: 1cqw; }
-.deck-slide .layout-metric { min-height: 0; }
+.deck-slide .md-metric-counter { display: none; }
 .deck-slide.layout-metric .deck-card { background: color-mix(in srgb, var(--accent) 42%, white); }
 .deck-slide.layout-timeline .deck-blocks { margin-top: 3.55cqw; }
 .deck-slide .timeline-stroke { position: absolute; left: 2%; right: 1.6%; bottom: 55%; border-top: .35cqw solid var(--accent); border-radius: 50%; rotate: -.55deg; transform-origin: left; }
@@ -74,6 +75,8 @@
 .deck-slide.layout-cover .slide-body, .deck-slide.layout-qa .slide-body { padding-top: 4cqw; }
 .deck-slide.layout-cover h3, .deck-slide.layout-qa h3 { font-size: 5.75cqw; }
 .deck-slide.layout-cover h3.long-title, .deck-slide.layout-qa h3.long-title { font-size: 4.25cqw; }
+.deck-slide.layout-cover h3.very-long-title, .deck-slide.layout-qa h3.very-long-title { font-size: 3.15cqw; }
+.deck-slide.layout-cover .count-3, .deck-slide.layout-cover .count-4, .deck-slide.layout-qa .count-3, .deck-slide.layout-qa .count-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85cqw; }
 .deck-slide.layout-cover .slide-head, .deck-slide.layout-qa .slide-head, .deck-slide.layout-cover .deck-blocks, .deck-slide.layout-qa .deck-blocks { width: 58%; }
 .deck-slide.layout-cover .deck-card, .deck-slide.layout-qa .deck-card { align-self: start; box-shadow: none; padding: 1.1cqw; }
 .deck-slide.layout-cover .deck-card p, .deck-slide.layout-qa .deck-card p { font-size: 1.55cqw; }
@@ -101,6 +104,26 @@
 .deck-slide.is-animated.layout-chain .deck-card, .deck-slide.is-animated.layout-timeline .deck-card { animation-delay: calc(var(--beat) * 133ms); }
 .deck-slide.is-animated.motion-sketch .ink-marker, .deck-slide.is-animated.motion-sketch .ink-spark { animation: md-float 1.6s .75s ease-in-out infinite alternate; }
 .deck-slide.is-animated .deck-metric { animation: md-pop .65s .29s both; }
+@property --motiondeck-count {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+@media (prefers-reduced-motion: no-preference) and (screen) {
+  .deck-slide.is-animated .md-metric-original { display: none; }
+  .deck-slide.is-animated .md-metric-counter { display: inline; font-variant-numeric: tabular-nums; }
+  .deck-slide.is-animated .md-count {
+    counter-reset: motiondeck-number var(--motiondeck-count);
+    animation: md-count-up 1.4s .32s cubic-bezier(.22,1,.36,1) both;
+  }
+  .deck-slide.is-animated .md-count::before { content: counter(motiondeck-number); }
+  .deck-slide.is-animated .sheet-top i { animation: md-pulse 1.7s ease-in-out infinite alternate; }
+  .deck-slide.is-animated.layout-chain .deck-card::after,
+  .deck-slide.is-animated.layout-formula .deck-card::after,
+  .deck-slide.is-animated.layout-diagram .deck-card::after { transform-origin: left; animation: md-draw .42s calc(var(--beat) * 133ms + 270ms) both; }
+}
+@keyframes md-count-up { from { --motiondeck-count: 0; } to { --motiondeck-count: var(--end-value); } }
+@keyframes md-pulse { from { scale: 1; } to { scale: 1.18; } }
 @keyframes md-rise { from { opacity: 0; transform: translate(var(--move-x, 0), 1.35cqw); } to { opacity: 1; transform: none; } }
 @keyframes md-pop { from { opacity: 0; transform: translateY(1.7cqw) scale(.85); } to { opacity: 1; transform: none; } }
 @keyframes md-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }

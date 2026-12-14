@@ -6,4 +6,4 @@
 - [x] Build the dynamic deck editor and presentation mode.
 - [x] Add standalone HTML and PPTX export.
 - [x] Add tests, browser verification, documentation, and GitHub deployment files.
-- [ ] Verify the pushed revision and GitHub Pages deployment.
+- [x] Verify the pushed revision and GitHub Pages deployment.

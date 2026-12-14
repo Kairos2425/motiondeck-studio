@@ -32,11 +32,24 @@ function SourceLinks({ ids, sources }) {
   })
 }
 
+function Metric({ value }) {
+  const parts = /^(\d{1,6})(?:[–-](\d{1,6}))?([％%°a-zA-Z\s]*)$/u.exec(value)
+  if (!parts) return <strong className="deck-metric">{value}</strong>
+  const [, low, high, unit] = parts
+  return <strong className="deck-metric" aria-label={value}>
+    <span className="md-metric-original" aria-hidden="true">{value}</span>
+    <span className="md-metric-counter" aria-hidden="true">
+      <span className="md-count" style={{ '--end-value': Number(low) }} />
+      {high && <>–<span className="md-count" style={{ '--end-value': Number(high) }} /></>}{unit}
+    </span>
+  </strong>
+}
+
 function Card({ block, index, slide, sources }) {
   const badge = slide.type === 'checklist' ? '✓' : String(index + 1).padStart(2, '0')
   return (
     <article className="deck-card md-reveal" style={{ '--beat': 3 + index, '--tilt': index % 2 ? '0.65deg' : '-0.4deg' }}>
-      {block.metric ? <strong className="deck-metric">{block.metric}</strong> : <span className="deck-badge">{badge}</span>}
+      {block.metric ? <Metric value={block.metric} /> : <span className="deck-badge">{badge}</span>}
       <div className="card-text">
         <h4>{block.title}</h4>
         <p>{block.text} <SourceLinks ids={block.sourceIds} sources={sources} /></p>
@@ -65,7 +78,8 @@ function DeckTitle({ title, animated }) {
       ? chars.map((letter, index) => <span key={index} className="md-letter" style={{ '--letter': Math.min(start + index, 32) }}>{letter === ' ' ? '\u00a0' : letter}</span>)
       : chars.join('')
   )
-  return <h3 aria-label={title} className={title.length > 31 ? 'long-title' : ''}><span aria-hidden="true"><mark>{show(split.slice(0, cut), 0)}</mark>{show(split.slice(cut), cut)}</span></h3>
+  const titleSize = split.length > 68 ? 'very-long-title' : split.length > 31 ? 'long-title' : undefined
+  return <h3 aria-label={title} className={titleSize}><span aria-hidden="true"><mark>{show(split.slice(0, cut), 0)}</mark>{show(split.slice(cut), cut)}</span></h3>
 }
 
 export function DeckSlide({ slide, index, project, animate = false }) {

@@ -8,7 +8,7 @@ import { generateDeck } from './research'
 import './styles.css'
 
 const STORAGE_KEY = 'motiondeck.workspace.v1'
-const FALLBACK = { project: DEMO, selected: 0, topic: DEMO.topic, audience: DEMO.audience, count: 9, notes: '', online: true }
+const FALLBACK = { project: DEMO, selected: 0, topic: DEMO.topic, audience: '', count: 9, notes: '', online: true }
 const MOTIONS = { sketch: '手绘入场', build: '逐段入场', still: '静态' }
 const ACCENTS = { green: '荧光绿', yellow: '柠檬黄', orange: '杏橙', pink: '浅粉', blue: '天空蓝' }
 
@@ -71,7 +71,9 @@ function App() {
     const target = selected + offset
     if (target < 0 || target >= project.slides.length) return
     const slides = [...project.slides]
-    ;[slides[target], slides[selected]] = [slides[selected], slides[target]]
+    const moved = slides[selected]
+    slides[selected] = slides[target]
+    slides[target] = moved
     setWorkspace(previous => ({ ...previous, selected: target, project: { ...previous.project, slides } }))
   }
 

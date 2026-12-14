@@ -48,4 +48,12 @@ describe('PPTX export', () => {
       expect(relationships).toContain(`Target="${source.url}" TargetMode="External"`)
     }
   })
+
+  it('honors the selected theme and disables fades for the static preset', async () => {
+    const deck = await unzipProject({ ...DEMO, theme: 'blue', motion: 'still', slides: [DEMO.slides[0]] })
+    const slide = await deck.file('ppt/slides/slide1.xml').async('string')
+    expect(slide).toContain('val="F8FBFF"')
+    expect(slide).toContain('val="A1C9FF"')
+    expect(slide).not.toContain('<p:transition')
+  })
 })

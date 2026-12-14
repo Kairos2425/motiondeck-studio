@@ -16,6 +16,7 @@ describe('generateDeck', () => {
         return respond({ query: { pages: [
           wikipedia('Solar energy (disambiguation)', 'Solar energy could mean many different things.', { pageprops: { disambiguation: '' } }),
           wikipedia('Solar energy', 'Solar energy is radiant light and heat from the Sun. It can be collected with the use of solar panels.'),
+          wikipedia('Solar energy in pornography', 'Solar energy is the subject of this unrelated niche article.'),
           wikipedia('Bridge construction', 'Bridges can be built with various construction materials.'),
         ] } })
       }
