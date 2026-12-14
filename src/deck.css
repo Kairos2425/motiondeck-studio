@@ -109,7 +109,7 @@
   initial-value: 0;
   inherits: false;
 }
-@media (prefers-reduced-motion: no-preference) and (screen) {
+@media screen and (prefers-reduced-motion: no-preference) {
   .deck-slide.is-animated .md-metric-original { display: none; }
   .deck-slide.is-animated .md-metric-counter { display: inline; font-variant-numeric: tabular-nums; }
   .deck-slide.is-animated .md-count {
